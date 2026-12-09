@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reverse Audio Game</title>
+  <meta name="apple-itunes-app" content="app-id=6752358297">
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f4f6f4;
+      color: #1a1a1a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    main {
+      width: min(440px, 100%);
+      background: #fff;
+      border-radius: 24px;
+      padding: 28px 22px 22px;
+      box-shadow: 0 16px 40px rgba(0,0,0,.08);
+    }
+    .mark {
+      width: 64px; height: 64px; border-radius: 18px;
+      background: #34a853; color: #fff;
+      display: grid; place-items: center;
+      font-size: 28px; font-weight: 700;
+      margin-bottom: 16px;
+    }
+    h1 { font-size: 28px; line-height: 1.15; margin: 0 0 10px; }
+    p { font-size: 16px; line-height: 1.45; margin: 0 0 18px; color: #333; }
+    a.btn {
+      display: block; text-align: center; text-decoration: none;
+      background: #34a853; color: #fff; font-weight: 650;
+      border-radius: 14px; padding: 14px 16px; margin-bottom: 10px;
+    }
+    .stores { display: grid; gap: 8px; margin-top: 8px; }
+    a.store {
+      display: block; text-align: center; text-decoration: none;
+      border: 1px solid #ddd; color: #1a1a1a; border-radius: 14px;
+      padding: 12px 16px; font-weight: 600;
+    }
+    .hint { font-size: 13px; color: #666; margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="mark">ЯE</div>
+    <h1 id="title">A secret is waiting in reverse.</h1>
+    <p id="blurb">Open Reverse Audio Game and press Reverse. The message is hiding in the backwards clip.</p>
+    <a id="open" class="btn" href="#">Open the clip</a>
+    <div class="stores">
+      <a id="ios" class="store" href="https://apps.apple.com/be/app/reverse-audio-game/id6752358297">Download on the App Store</a>
+      <a id="android" class="store" href="https://play.google.com/store/apps/details?id=com.cheervinsky.reverseaudiogame&amp;hl=en">Get it on Google Play</a>
+    </div>
+    <p class="hint">If the app is already installed, it opens on the reversed clip. If not, install it and tap the link again.</p>
+  </main>
+  <script>
+    (function () {
+      var search = window.location.search || "";
+      if (search.charAt(0) === "?") search = search.substring(1);
+      var scheme = "reverseaudiogame://play" + (search ? "?" + search : "");
+      var iosStore = "https://apps.apple.com/be/app/reverse-audio-game/id6752358297";
+      var playStore = "https://play.google.com/store/apps/details?id=com.cheervinsky.reverseaudiogame&hl=en";
+      var params = new URLSearchParams(window.location.search);
+      var kind = (params.get("k") || "request").toLowerCase();
+      if (kind === "reply") {
+        document.getElementById("title").textContent = "Here's my result.";
+        document.getElementById("blurb").textContent = "Open Reverse Audio Game and press Reverse to hear how the challenge turned out.";
+      }
+      var ua = navigator.userAgent || "";
+      var isAndroid = /Android/i.test(ua);
+      var isIOS = /iPhone|iPad|iPod/i.test(ua);
+      var open = document.getElementById("open");
+      document.getElementById("ios").href = iosStore;
+      document.getElementById("android").href = playStore;
+      if (isAndroid) {
+        var intent = "intent://play?" + search +
+          "#Intent;scheme=reverseaudiogame;package=com.cheervinsky.reverseaudiogame;S.browser_fallback_url=" +
+          encodeURIComponent(playStore) + ";end";
+        open.href = intent;
+        setTimeout(function () { window.location.href = intent; }, 80);
+      } else {
+        open.href = scheme;
+        if (isIOS) {
+          setTimeout(function () { window.location.href = scheme; }, 120);
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
