@@ -1,0 +1,16 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["DE5S47A7BB.com.cheervinsky.Reverse-Audio-Game"],
+        "components": [
+          { "/": "/play/*" },
+          { "/": "/play" },
+          { "/": "/play/" },
+          { "/": "/play.html" },
+          { "/": "/play.html?*" }
+        ]
+      }
+    ]
+  }
+}
