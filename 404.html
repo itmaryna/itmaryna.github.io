@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guess the original words</title>
+  <meta name="description" content="A friend sent a recording with the words flipped backwards. Open Reverse Audio Game, press Reverse, and guess what they really said.">
+  <meta property="og:title" content="Guess the original words">
+  <meta property="og:description" content="A friend sent a recording with the words flipped backwards. Open Reverse Audio Game, press Reverse, and guess what they really said.">
+  <meta property="og:image" content="https://itmaryna.github.io/reverse-audio-icon.png">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Guess the original words">
+  <meta name="twitter:description" content="A friend sent a recording with the words flipped backwards. Open Reverse Audio Game, press Reverse, and guess what they really said.">
+  <meta name="twitter:image" content="https://itmaryna.github.io/reverse-audio-icon.png">
+  <meta name="apple-itunes-app" content="app-id=6752358297">
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #eef1ee;
+      color: #1a1a1a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    main {
+      width: min(440px, 100%);
+      background: #fff;
+      border-radius: 28px;
+      padding: 28px 22px 22px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, .08);
+    }
+    .logo {
+      width: 76px;
+      height: 76px;
+      border-radius: 18px;
+      display: block;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, .14);
+    }
+    h1 { font-size: 30px; line-height: 1.15; margin: 0 0 12px; letter-spacing: -0.03em; }
+    p { font-size: 17px; line-height: 1.45; margin: 0 0 20px; color: #2a2a2a; }
+    a.btn {
+      display: block; text-align: center; text-decoration: none;
+      background: #34a853; color: #fff; font-weight: 650;
+      border-radius: 14px; padding: 15px 16px; margin-bottom: 10px;
+    }
+    .stores { display: grid; gap: 8px; margin-top: 4px; }
+    a.store {
+      display: block; text-align: center; text-decoration: none;
+      border: 1px solid #ddd; color: #1a1a1a; border-radius: 14px;
+      padding: 13px 16px; font-weight: 650;
+    }
+    .hint { font-size: 13px; color: #666; margin: 16px 0 0; }
+    body.pending { display: none; }
+  </style>
+</head>
+<body class="pending">
+  <main>
+    <img class="logo" src="https://itmaryna.github.io/reverse-audio-icon.png" alt="Reverse Audio Game">
+    <h1 id="title">Guess the original words.</h1>
+    <p id="blurb">A friend sent you a recording with the words flipped backwards. Open Reverse Audio Game, press Reverse, and listen for what they really said. When you’ve got it, record your guess and send it back.</p>
+    <a id="open" class="btn" href="#">Open the clip</a>
+    <div class="stores">
+      <a id="ios" class="store" href="https://apps.apple.com/be/app/reverse-audio-game/id6752358297">Download on the App Store</a>
+      <a id="android" class="store" href="https://play.google.com/store/apps/details?id=com.cheervinsky.reverseaudiogame&amp;hl=en">Get it on Google Play</a>
+    </div>
+    <p class="hint">Already have the app? It opens straight on the reversed clip. If not, install it, then tap the link again.</p>
+  </main>
+  <script>
+    (function () {
+      var path = window.location.pathname || "";
+      var isPlay = path === "/play" || path === "/play/" || path.indexOf("/play/") === 0 || path === "/play.html";
+      if (!isPlay) {
+        document.title = "Page not found";
+        document.body.className = "";
+        document.body.innerHTML = "<p>Page not found.</p>";
+        return;
+      }
+      document.body.className = "";
+      var parts = path.split("/").filter(Boolean);
+      if (parts[0] === "play" || parts[0] === "play.html") parts = parts.slice(1);
+      var pretty = (parts[0] === "guess" || parts[0] === "reply") ? parts.join("/") : "";
+      var search = window.location.search || "";
+      if (search.charAt(0) === "?") search = search.substring(1);
+      var scheme = pretty
+        ? "reverseaudiogame://play/" + pretty
+        : "reverseaudiogame://play" + (search ? "?" + search : "");
+      var iosStore = "https://apps.apple.com/be/app/reverse-audio-game/id6752358297";
+      var playStore = "https://play.google.com/store/apps/details?id=com.cheervinsky.reverseaudiogame&hl=en";
+      var params = new URLSearchParams(window.location.search);
+      var kind = (pretty === "reply" || pretty.indexOf("reply/") === 0)
+        ? "reply"
+        : (params.get("k") || "request").toLowerCase();
+      if (kind === "reply") {
+        document.title = "Here's my guess";
+        document.getElementById("title").textContent = "Here's my guess.";
+        document.getElementById("blurb").textContent = "Your friend listened to the backwards clip and recorded what they think the original was. Open Reverse Audio Game and press Reverse to hear if they caught it.";
+      }
+      var ua = navigator.userAgent || "";
+      var isAndroid = /Android/i.test(ua);
+      var isIOS = /iPhone|iPad|iPod/i.test(ua);
+      var open = document.getElementById("open");
+      document.getElementById("ios").href = iosStore;
+      document.getElementById("android").href = playStore;
+      if (isAndroid) {
+        var intentTarget = pretty ? ("play/" + pretty) : ("play?" + search);
+        var intent = "intent://" + intentTarget +
+          "#Intent;scheme=reverseaudiogame;package=com.cheervinsky.reverseaudiogame;S.browser_fallback_url=" +
+          encodeURIComponent(playStore) + ";end";
+        open.href = intent;
+        setTimeout(function () { window.location.href = intent; }, 80);
+      } else {
+        open.href = scheme;
+        if (isIOS) {
+          setTimeout(function () { window.location.href = scheme; }, 120);
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
